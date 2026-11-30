@@ -7,6 +7,10 @@
     <!-- Nav -->
     <string name="nav_vod">影视</string>
     <string name="nav_live">直播</string>
+    <string name="nav_local">本地</string>
+    <string name="nav_push">链接</string>
+    <string name="push_url_hint">粘贴 HTTP/HTTPS 视频链接</string>
+    <string name="push_play">播放</string>
     <string name="nav_history">历史</string>
     <string name="nav_setting">设置</string>
 
