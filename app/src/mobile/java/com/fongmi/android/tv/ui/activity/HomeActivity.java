@@ -2,6 +2,8 @@ package com.fongmi.android.tv.ui.activity;
 
 import android.app.PendingIntent;
 import android.app.SearchManager;
+import android.app.AlertDialog;
+import android.widget.EditText;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.PorterDuff;
@@ -66,6 +68,7 @@ public class HomeActivity extends BaseActivity {
     private static final int TAB_VOD = 0;
     private static final int TAB_HISTORY = 1;
     private static final int TAB_SETTING = 2;
+    private static final int REQUEST_LOCAL_FILE = 4102;
 
     private FragmentStateManager mManager;
     private ActivityHomeBinding mBinding;
@@ -105,8 +108,28 @@ public class HomeActivity extends BaseActivity {
         mBinding.tabVod.setOnClickListener(v -> change(TAB_VOD));
         mBinding.tabHistory.setOnClickListener(v -> change(TAB_HISTORY));
         mBinding.tabSetting.setOnClickListener(v -> change(TAB_SETTING));
+        mBinding.tabLocal.setOnClickListener(v -> startActivityForResult(new Intent(this, FileActivity.class), REQUEST_LOCAL_FILE));
+        mBinding.tabPush.setOnClickListener(v -> showPushDialog());
         mBinding.tabLive.setOnClickListener(v -> openLive());
         mBinding.tabLive.setOnLongClickListener(this::addShortcut);
+    }
+
+    private void showPushDialog() {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint(R.string.push_url_hint);
+        new AlertDialog.Builder(this).setTitle(R.string.nav_push).setView(input)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.push_play, (dialog, which) -> VideoActivity.push(this, input.getText().toString().trim()))
+                .show();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_LOCAL_FILE && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            VideoActivity.push(this, data.getData().toString());
+        }
     }
 
     private void checkAction(Intent intent) {
