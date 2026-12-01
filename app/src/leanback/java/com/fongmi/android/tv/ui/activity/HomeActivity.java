@@ -94,6 +94,9 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     private SiteViewModel mViewModel;
     private Result mResult;
     private Clock mClock;
+    private boolean mConfigLoaded;
+    private boolean mConfigLoading;
+    private Runnable mAfterConfig;
 
     private Site getHome() {
         return VodConfig.get().getHome();
@@ -132,7 +135,6 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         setTitle();
         setLogo();
         showContent();
-        initConfig();
     }
 
     @Override
@@ -205,21 +207,45 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     }
 
     private void initConfig() {
-        try { VodConfig.get().init().load(getCallback()); } catch (Throwable e) { AppLog.e(e); }
-        try { LiveConfig.get().init().load(); } catch (Throwable e) { AppLog.e(e); }
-        try { WallConfig.get().init(); } catch (Throwable e) { AppLog.e(e); }
+        if (mConfigLoaded || mConfigLoading) return;
+        mConfigLoading = true;
+        try {
+            VodConfig.get().init().load(getCallback());
+            LiveConfig.get().init().load();
+            WallConfig.get().init();
+        } catch (Throwable e) {
+            mConfigLoading = false;
+            AppLog.e(e);
+            runAfterConfig();
+        }
+    }
+
+    private void runAfterConfig() {
+        Runnable action = mAfterConfig;
+        mAfterConfig = null;
+        if (action != null) action.run();
+    }
+
+    private void requireConfig(Runnable action) {
+        if (mConfigLoaded) { action.run(); return; }
+        mAfterConfig = action;
+        initConfig();
     }
 
     private Callback getCallback() {
         return new Callback() {
             @Override
             public void success() {
-                // The home is already usable; configuration events refresh it independently.
+                mConfigLoaded = true;
+                mConfigLoading = false;
+                runAfterConfig();
             }
 
             @Override
             public void error(String msg) {
+                mConfigLoading = false;
                 if (!TextUtils.isEmpty(msg)) Notify.show(msg);
+                runAfterConfig();
             }
         };
     }
@@ -439,13 +465,13 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
 
     @Override
     public void onItemClick(Func item) {
-        if (item.getResId() == R.string.home_vod) VodActivity.start(this, mResult);
+        if (item.getResId() == R.string.home_vod) requireConfig(() -> VodActivity.start(this, mResult));
         else if (item.getResId() == R.string.home_local) openLocalVideo();
         else if (item.getResId() == R.string.home_url) showUrlDialog();
-        else if (item.getResId() == R.string.home_live) LiveActivity.start(this);
+        else if (item.getResId() == R.string.home_live) requireConfig(() -> LiveActivity.start(this));
         else if (item.getResId() == R.string.home_keep) KeepActivity.start(this);
         else if (item.getResId() == R.string.home_push) PushActivity.start(this);
-        else if (item.getResId() == R.string.home_search) SearchActivity.start(this);
+        else if (item.getResId() == R.string.home_search) requireConfig(() -> SearchActivity.start(this));
         else if (item.getResId() == R.string.home_setting) SettingActivity.start(this);
     }
 
