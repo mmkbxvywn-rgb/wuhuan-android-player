@@ -1,6 +1,11 @@
 <resources xmlns:xliff="http://schemas.android.com/apk/res-auto">
 
     <!-- Home -->
+    <string name="home_local">本地视频</string>
+    <string name="home_url">URL播放</string>
+    <string name="push_url_hint">输入 HTTP 或 HTTPS 视频地址</string>
+    <string name="push_play">播放</string>
+    <string name="push_url_invalid">请输入有效的 HTTP 或 HTTPS 地址</string>
     <string name="home_vod">点播</string>
     <string name="home_live">直播</string>
     <string name="home_search">搜索</string>
