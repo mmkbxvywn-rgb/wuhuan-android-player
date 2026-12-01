@@ -77,6 +77,8 @@ android {
             minifyEnabled = true
             shrinkResources = true
             signingConfig = hasReleaseSigning ? signingConfigs.release : signingConfigs.debug
+            // Keep temporary debug-signed TV builds installable beside an existing production app.
+            if (!hasReleaseSigning) applicationIdSuffix ".tvtest"
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-rules-media.pro'
         }
     }
