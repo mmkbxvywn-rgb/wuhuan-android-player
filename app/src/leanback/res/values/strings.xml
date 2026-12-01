@@ -2,6 +2,9 @@
 
     <!-- Home -->
     <string name="home_vod">Vod</string>
+    <string name="home_local">本地视频</string>
+    <string name="home_url">播放链接</string>
+    <string name="home_url_hint">输入 http:// 或 https:// 视频地址</string>
     <string name="home_live">Live</string>
     <string name="home_search">Search</string>
     <string name="home_keep">Keep</string>

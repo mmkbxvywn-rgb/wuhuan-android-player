@@ -89,6 +89,7 @@ abstract class BaseConfig {
 
     protected void loadConfig(int id, Config config, Callback callback) {
         try {
+            if (config == null || TextUtils.isEmpty(config.getUrl())) throw new IllegalStateException("Config URL is empty");
             Server.get().start();
             OkHttp.cancel(getTag());
             load(config);

@@ -206,7 +206,7 @@ public class VodConfig extends BaseConfig {
 
     private void initSite(Config config, JsonObject object) {
         String spider = Json.safeString(object, "spider");
-        BaseLoader.get().parseJar(spider, true);
+        // Do not initialize a Spider JAR while the home screen is loading.\n        // Some JARs perform network requests in Init.<clinit>/Init.init and can\n        // crash the whole app when their endpoint is missing. The loader is\n        // invoked lazily when a site is actually used.
         setSites(Json.safeListElement(object, "sites").stream().map(e -> Site.objectFrom(e, spider)).distinct().collect(Collectors.toCollection(ArrayList::new)));
         Map<String, Site> items = Site.findAll().stream().collect(Collectors.toMap(Site::getKey, Function.identity()));
         getSites().forEach(site -> site.sync(items.get(site.getKey())));

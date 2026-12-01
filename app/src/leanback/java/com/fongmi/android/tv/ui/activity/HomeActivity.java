@@ -1,16 +1,20 @@
 package com.fongmi.android.tv.ui.activity;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.SearchManager;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.text.InputType;
 import android.view.KeyEvent;
 import android.view.View;
+import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.splashscreen.SplashScreen;
+import androidx.appcompat.app.AlertDialog;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.FocusHighlight;
 import androidx.leanback.widget.HorizontalGridView;
@@ -80,6 +84,8 @@ import java.util.List;
 import java.util.Optional;
 
 public class HomeActivity extends BaseActivity implements CustomTitleView.Listener, VodPresenter.OnClickListener, FuncPresenter.OnClickListener, HistoryPresenter.OnClickListener {
+
+    private static final int REQUEST_LOCAL_VIDEO = 4102;
 
     private ActivityHomeBinding mBinding;
     private ArrayObjectAdapter mHistoryAdapter;
@@ -271,6 +277,8 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         List<Func> items = new ArrayList<>();
         items.add(Func.create(R.string.home_vod));
         if (LiveConfig.hasUrl()) items.add(Func.create(R.string.home_live));
+        items.add(Func.create(R.string.home_local));
+        items.add(Func.create(R.string.home_url));
         items.add(Func.create(R.string.home_search));
         items.add(Func.create(R.string.home_keep));
         items.add(Func.create(R.string.home_push));
@@ -389,6 +397,8 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     @Override
     public void onItemClick(Func item) {
         if (item.getResId() == R.string.home_vod) VodActivity.start(this, mResult);
+        else if (item.getResId() == R.string.home_local) startActivityForResult(new Intent(this, FileActivity.class), REQUEST_LOCAL_VIDEO);
+        else if (item.getResId() == R.string.home_url) showUrlDialog();
         else if (item.getResId() == R.string.home_live) LiveActivity.start(this);
         else if (item.getResId() == R.string.home_keep) KeepActivity.start(this);
         else if (item.getResId() == R.string.home_push) PushActivity.start(this);
@@ -475,6 +485,30 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         } else {
             if (PlaybackService.isRunning()) Util.moveToBackground(this);
             else super.onBackInvoked();
+        }
+    }
+
+    private void showUrlDialog() {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setHint(R.string.home_url_hint);
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.home_url)
+                .setView(input)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String url = input.getText().toString().trim();
+                    if (!TextUtils.isEmpty(url)) VideoActivity.push(this, url);
+                })
+                .show();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_LOCAL_VIDEO && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+            VideoActivity.file(this, data.getData());
         }
     }
 
