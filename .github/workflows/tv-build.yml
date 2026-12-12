@@ -59,6 +59,30 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleLeanbackArm64_v8aRelease :app:assembleLeanbackArmeabi_v7aRelease --no-daemon --console=plain
 
+      - name: 验收 APK 身份、启动入口与 ABI
+        shell: bash
+        run: |
+          set -euo pipefail
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          test -x "$AAPT"
+          check_apk() {
+            local apk="$1"
+            local abi="$2"
+            echo "检查: $apk"
+            test -f "$apk"
+            local badging
+            badging="$("$AAPT" dump badging "$apk")"
+            grep -F "package: name='com.cyj265.lanxingvod'" <<< "$badging"
+            grep -F "application-label:'无患影音'" <<< "$badging"
+            grep -F "launchable-activity:" <<< "$badging"
+            unzip -Z1 "$apk" | grep -q "^lib/$abi/"
+          }
+          ARM64="app/build/outputs/apk/leanbackArm64_v8a/release/无患影音-leanback-arm64_v8a-${RUN_NUMBER}.apk"
+          ARMV7="app/build/outputs/apk/leanbackArmeabi_v7a/release/无患影音-leanback-armeabi_v7a-${RUN_NUMBER}.apk"
+          check_apk "$ARM64" "arm64-v8a"
+          check_apk "$ARMV7" "armeabi-v7a"
+          echo "APK 静态验收通过；这不代表已完成设备启动测试。"
+
       - name: 上传电视版 APK
         uses: actions/upload-artifact@v4
         with:
