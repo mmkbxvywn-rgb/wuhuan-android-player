@@ -51,7 +51,7 @@ jobs:
       - name: 安装 Android SDK 组件
         run: |
           yes | sdkmanager --licenses >/dev/null || true
-          yes | sdkmanager --channel=3 "platforms;android-37.0" || true
+          yes | sdkmanager --channel=3 "platforms;android-37" || true
           yes | sdkmanager "build-tools;36.0.0" || true
 
       - name: 构建 Leanback TV Release APK
