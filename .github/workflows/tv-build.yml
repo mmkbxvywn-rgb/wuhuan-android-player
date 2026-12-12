@@ -57,12 +57,14 @@ jobs:
       - name: 构建 Leanback TV Release APK
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleLeanbackArm64_v8aRelease --no-daemon --console=plain
+          ./gradlew :app:assembleLeanbackArm64_v8aRelease :app:assembleLeanbackArmeabi_v7aRelease --no-daemon --console=plain
 
       - name: 上传电视版 APK
         uses: actions/upload-artifact@v4
         with:
-          name: wuhuan-tv-leanback-arm64-v8a
-          path: app/build/outputs/apk/leanbackArm64_v8a/release/*.apk
+          name: wuhuan-tv-leanback-arm64-and-armv7
+          path: |
+            app/build/outputs/apk/leanbackArm64_v8a/release/*.apk
+            app/build/outputs/apk/leanbackArmeabi_v7a/release/*.apk
           if-no-files-found: error
           retention-days: 14
