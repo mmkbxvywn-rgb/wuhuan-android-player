@@ -238,6 +238,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
 
     private void showContent() {
         mBinding.progressLayout.showContent();
+        setFunc();
         checkAction(getIntent());
         setFocus();
     }
