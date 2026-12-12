@@ -94,6 +94,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     private HistoryPresenter mPresenter;
     private SiteViewModel mViewModel;
     private Result mResult;
+    private Vod mHeroVod;
     private Clock mClock;
 
     private Site getHome() {
@@ -140,6 +141,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     @Override
     protected void initEvent() {
         mBinding.title.setListener(this);
+        mBinding.heroPanel.setOnClickListener(view -> { if (mHeroVod != null) onItemClick(mHeroVod); });
         mBinding.navRecycler.addOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
             @Override
             public void onChildViewHolderSelected(@NonNull RecyclerView parent, @Nullable RecyclerView.ViewHolder child, int position, int subposition) {
@@ -266,9 +268,25 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     }
 
     private void addVideo(Result result) {
+        setHero(result.getList());
         Style style = result.getStyle(getHome().getStyle());
         if (style.isList()) mAdapter.addAll(mAdapter.size(), result.getList());
         else addGrid(result.getList(), style);
+    }
+
+    private void setHero(List<Vod> items) {
+        if (items == null || items.isEmpty()) {
+            mHeroVod = null;
+            mBinding.heroPanel.setVisibility(View.GONE);
+            return;
+        }
+        mHeroVod = items.get(0);
+        mBinding.heroPanel.setVisibility(View.VISIBLE);
+        mBinding.heroTitle.setText(mHeroVod.getName());
+        mBinding.heroMeta.setText(TextUtils.join(" · ", Arrays.asList(mHeroVod.getYear(), mHeroVod.getArea(), mHeroVod.getRemarks()).stream().filter(value -> !TextUtils.isEmpty(value)).toList()));
+        mBinding.heroDesc.setText(mHeroVod.getContent());
+        mBinding.heroDesc.setVisibility(TextUtils.isEmpty(mHeroVod.getContent()) ? View.GONE : View.VISIBLE);
+        ImgUtil.load(mHeroVod.getName(), mHeroVod.getPic(), mBinding.heroImage);
     }
 
     private void addGrid(List<Vod> items, Style style) {

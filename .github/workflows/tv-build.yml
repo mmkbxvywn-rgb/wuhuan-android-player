@@ -1,5 +1,9 @@
 name: TV Leanback 独立构建
 
+concurrency:
+  group: tv-leanback-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [tv-inkwash-redesign]

@@ -35,6 +35,7 @@
             android:clipToPadding="false"
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
+            android:nextFocusRight="@id/heroPanel"
             app:focusOutEnd="true"
             app:focusOutFront="true" />
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -89,6 +90,92 @@
                 android:textColor="#315C56"
                 android:textSize="22sp"
                 tools:text="09:20:00" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/heroPanel"
+            android:layout_width="match_parent"
+            android:layout_height="190dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/shape_inkwash_panel"
+            android:clickable="true"
+            android:focusable="true"
+            android:nextFocusDown="@id/recycler"
+            android:nextFocusLeft="@id/navRecycler"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/heroImage"
+                android:layout_width="270dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/shape_item_normal"
+                android:scaleType="centerCrop" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="20dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="vertical">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="今日精选"
+                    android:textColor="#648C80"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/heroTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#244D46"
+                    android:textSize="25sp"
+                    android:textStyle="bold"
+                    tools:text="山河故人" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/heroMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#648078"
+                    android:textSize="14sp"
+                    tools:text="2026 · 中国大陆 · 更新至第12集" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/heroDesc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:ellipsize="end"
+                    android:lineSpacingExtra="3dp"
+                    android:maxLines="3"
+                    android:textColor="#49675F"
+                    android:textSize="15sp"
+                    tools:text="在山水之间展开的一段故事……" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/shape_item_normal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="5dp"
+                    android:text="按 OK 键播放"
+                    android:textColor="#315C56"
+                    android:textSize="13sp" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
         </androidx.appcompat.widget.LinearLayoutCompat>
 
         <com.fongmi.android.tv.ui.custom.ProgressLayout
