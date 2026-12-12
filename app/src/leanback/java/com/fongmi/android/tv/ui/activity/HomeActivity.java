@@ -288,7 +288,11 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         mHeroVod = items.get(0);
         mBinding.heroPanel.setVisibility(View.VISIBLE);
         mBinding.heroTitle.setText(mHeroVod.getName());
-        mBinding.heroMeta.setText(TextUtils.join(" · ", Arrays.asList(mHeroVod.getYear(), mHeroVod.getArea(), mHeroVod.getRemarks()).stream().filter(value -> !TextUtils.isEmpty(value)).toList()));
+        List<String> meta = new ArrayList<>();
+        if (!TextUtils.isEmpty(mHeroVod.getYear())) meta.add(mHeroVod.getYear());
+        if (!TextUtils.isEmpty(mHeroVod.getArea())) meta.add(mHeroVod.getArea());
+        if (!TextUtils.isEmpty(mHeroVod.getRemarks())) meta.add(mHeroVod.getRemarks());
+        mBinding.heroMeta.setText(TextUtils.join(" · ", meta));
         mBinding.heroDesc.setText(mHeroVod.getContent());
         mBinding.heroDesc.setVisibility(TextUtils.isEmpty(mHeroVod.getContent()) ? View.GONE : View.VISIBLE);
         ImgUtil.load(mHeroVod.getName(), mHeroVod.getPic(), mBinding.heroImage);
