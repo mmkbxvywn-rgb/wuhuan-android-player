@@ -6,7 +6,7 @@
     },
     {
       "name": "CMS 备用源（6站）",
-      "url": "https://raw.githubusercontent.com/mmkbxvywn-rgb/wuhuan-android-player/tv-inkwash-redesign/app/src/main/assets/clys/cms-backup.json"
+      "url": "https://raw.githubusercontent.com/mmkbxvywn-rgb/wuhuan-android-player/tv-inkwash-redesign/app/src/leanback/assets/clys/cms-backup.json"
     }
   ]
 }
