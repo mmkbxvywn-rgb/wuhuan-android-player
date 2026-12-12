@@ -134,7 +134,8 @@ androidComponents {
         def abi = flavors['abi'] ?: 'abi'
         variant.outputs.each { output ->
             def buildNumber = System.getenv("RUN_NUMBER") ?: "0"
-            output.outputFileName.set("揽星影视-${mode}-${abi}-${buildNumber}.apk")
+            def appLabel = mode == "leanback" ? "无患影音" : "揽星影视"
+            output.outputFileName.set("${appLabel}-${mode}-${abi}-${buildNumber}.apk")
         }
     }
 }
