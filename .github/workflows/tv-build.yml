@@ -1,0 +1,64 @@
+name: TV Leanback 独立构建
+
+on:
+  push:
+    branches: [tv-inkwash-redesign]
+    paths:
+      - 'app/src/leanback/**'
+      - 'app/src/main/**'
+      - 'app/build.gradle'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle/**'
+      - 'gradlew'
+      - '.github/workflows/tv-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-tv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出电视版分支
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: 安装 Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: 设置 Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 设置 Android SDK
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+
+      - name: 安装 Android SDK 组件
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          yes | sdkmanager --channel=3 "platforms;android-37.0" || true
+          yes | sdkmanager "build-tools;36.0.0" || true
+
+      - name: 构建 Leanback TV Release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleLeanbackArm64_v8aRelease --no-daemon --console=plain
+
+      - name: 上传电视版 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wuhuan-tv-leanback-arm64-v8a
+          path: app/build/outputs/apk/leanbackArm64_v8a/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
