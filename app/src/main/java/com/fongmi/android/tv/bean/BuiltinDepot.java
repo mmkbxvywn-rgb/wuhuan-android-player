@@ -13,8 +13,8 @@ import java.util.List;
 
 public final class BuiltinDepot {
 
-    public static final String URL = null;
-    public static final String NAME = "";
+    public static final String URL = "https://cdn.jsdelivr.net/gh/hebijunge/tvbox-config@main/dist/ecosystems/fongmi/video-recommended.json";
+    public static final String NAME = "精选 CMS 源";
     public static final String EXTRA_YL_URL = "";
 
     private BuiltinDepot() {
