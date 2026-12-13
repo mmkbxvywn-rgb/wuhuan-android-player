@@ -56,41 +56,30 @@ jobs:
           yes | sdkmanager --channel=3 "platforms;android-37" || true
           yes | sdkmanager "build-tools;36.0.0" || true
 
-      - name: 构建 Leanback TV Release APK
+      - name: 构建 Leanback TV ARMv7 Release APK
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleLeanbackArm64_v8aRelease :app:assembleLeanbackArmeabi_v7aRelease --no-daemon --console=plain
+          ./gradlew :app:assembleLeanbackArmeabi_v7aRelease --no-daemon --console=plain --stacktrace
 
-      - name: 验收 APK 身份、启动入口与 ABI
+      - name: 验收 ARMv7 APK 身份、启动入口与 ABI
         shell: bash
         run: |
           set -euo pipefail
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          APK="app/build/outputs/apk/leanbackArmeabi_v7a/release/无患影音-leanback-armeabi_v7a-${RUN_NUMBER}.apk"
           test -x "$AAPT"
-          check_apk() {
-            local apk="$1"
-            local abi="$2"
-            echo "检查: $apk"
-            test -f "$apk"
-            local badging
-            badging="$("$AAPT" dump badging "$apk")"
-            grep -F "package: name='com.cyj265.lanxingvod'" <<< "$badging"
-            grep -F "application-label:'无患影音'" <<< "$badging"
-            grep -F "launchable-activity:" <<< "$badging"
-            unzip -Z1 "$apk" | grep -q "^lib/$abi/"
-          }
-          ARM64="app/build/outputs/apk/leanbackArm64_v8a/release/无患影音-leanback-arm64_v8a-${RUN_NUMBER}.apk"
-          ARMV7="app/build/outputs/apk/leanbackArmeabi_v7a/release/无患影音-leanback-armeabi_v7a-${RUN_NUMBER}.apk"
-          check_apk "$ARM64" "arm64-v8a"
-          check_apk "$ARMV7" "armeabi-v7a"
-          echo "APK 静态验收通过；这不代表已完成设备启动测试。"
+          test -f "$APK"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          grep -F "package: name='com.cyj265.lanxingvod'" <<< "$BADGING"
+          grep -F "application-label:'无患影音'" <<< "$BADGING"
+          grep -F "launchable-activity:" <<< "$BADGING"
+          unzip -Z1 "$APK" | grep -q "^lib/armeabi-v7a/"
+          echo "ARMv7 APK 静态验收通过；这不代表已完成设备启动测试。"
 
-      - name: 上传电视版 APK
+      - name: 上传 ARMv7 电视版 APK
         uses: actions/upload-artifact@v4
         with:
-          name: wuhuan-tv-leanback-arm64-and-armv7
-          path: |
-            app/build/outputs/apk/leanbackArm64_v8a/release/*.apk
-            app/build/outputs/apk/leanbackArmeabi_v7a/release/*.apk
+          name: wuhuan-tv-leanback-armv7
+          path: app/build/outputs/apk/leanbackArmeabi_v7a/release/无患影音-leanback-armeabi_v7a-${{ github.run_number }}.apk
           if-no-files-found: error
           retention-days: 14
