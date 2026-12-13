@@ -24,6 +24,8 @@ permissions:
 jobs:
   build-tv:
     runs-on: ubuntu-latest
+    env:
+      RUN_NUMBER: ${{ github.run_number }}
     steps:
       - name: 检出电视版分支
         uses: actions/checkout@v4
