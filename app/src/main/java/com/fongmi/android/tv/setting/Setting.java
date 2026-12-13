@@ -16,6 +16,11 @@ public class Setting {
     private static final int MAX_SYNC_MODE = 2;
     private static final String UPDATE_MIGRATED = "update_migrated_v2";
 
+    // java.lang.Math.clamp is unavailable on Android 9 (API 28); keep this helper API-safe.
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
     public static String getSwitch(boolean value) {
         return ResUtil.getString(value ? R.string.setting_on : R.string.setting_off);
     }
@@ -75,11 +80,11 @@ public class Setting {
     }
 
     public static int getWall() {
-        return Math.clamp(Prefers.getInt("wall", 1), MIN_WALL, MAX_WALL);
+        return clamp(Prefers.getInt("wall", 1), MIN_WALL, MAX_WALL);
     }
 
     public static void putWall(int wall) {
-        Prefers.put("wall", Math.clamp(wall, MIN_WALL, MAX_WALL));
+        Prefers.put("wall", clamp(wall, MIN_WALL, MAX_WALL));
     }
 
     /** 壁纸每日自动轮换：开启后忽略手动选中的那一套，按日期在内置壁纸间轮换 */
@@ -92,11 +97,11 @@ public class Setting {
     }
 
     public static int getWallType() {
-        return Math.clamp(Prefers.getInt("wall_type", 0), MIN_WALL_TYPE, MAX_WALL_TYPE);
+        return clamp(Prefers.getInt("wall_type", 0), MIN_WALL_TYPE, MAX_WALL_TYPE);
     }
 
     public static void putWallType(int type) {
-        Prefers.put("wall_type", Math.clamp(type, MIN_WALL_TYPE, MAX_WALL_TYPE));
+        Prefers.put("wall_type", clamp(type, MIN_WALL_TYPE, MAX_WALL_TYPE));
     }
 
     public static int getThemeColor() {
@@ -122,19 +127,19 @@ public class Setting {
     }
 
     public static int getSiteMode() {
-        return Math.clamp(Prefers.getInt("site_mode"), MIN_SITE_MODE, MAX_SITE_MODE);
+        return clamp(Prefers.getInt("site_mode"), MIN_SITE_MODE, MAX_SITE_MODE);
     }
 
     public static void putSiteMode(int mode) {
-        Prefers.put("site_mode", Math.clamp(mode, MIN_SITE_MODE, MAX_SITE_MODE));
+        Prefers.put("site_mode", clamp(mode, MIN_SITE_MODE, MAX_SITE_MODE));
     }
 
     public static int getSyncMode() {
-        return Math.clamp(Prefers.getInt("sync_mode"), MIN_SYNC_MODE, MAX_SYNC_MODE);
+        return clamp(Prefers.getInt("sync_mode"), MIN_SYNC_MODE, MAX_SYNC_MODE);
     }
 
     public static void putSyncMode(int mode) {
-        Prefers.put("sync_mode", Math.clamp(mode, MIN_SYNC_MODE, MAX_SYNC_MODE));
+        Prefers.put("sync_mode", clamp(mode, MIN_SYNC_MODE, MAX_SYNC_MODE));
     }
 
     /** 首页样式开关：开=豆瓣精选推荐页，关=普通点播分类网格（第 0 个 tab 内容切换）；默认关，升级后保持原有分类首页 */
