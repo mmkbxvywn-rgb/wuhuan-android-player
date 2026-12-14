@@ -89,11 +89,16 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onCreate() {
         super.onCreate();
-        Notify.createChannel();
-        registerActivityLifecycleCallbacks(this);
-        // 必须放在 Application.onCreate：CaocInitProvider 在 provider 阶段安装自己的 handler，
-        // 在 provider 里安装会被它覆盖，这里再包一层才能真正做到崩溃先落盘。
+        // Install our file-backed handler before any app-specific initialization can fail.
+        // AndroidX Startup runs earlier (during provider creation), so its initializers are
+        // independently guarded in Startup.java.
         CrashLog.install(this);
+        try {
+            Notify.createChannel();
+        } catch (Throwable error) {
+            AppLog.e(error);
+        }
+        registerActivityLifecycleCallbacks(this);
         if (!BuildConfig.BUGLY_APP_ID.isEmpty() && isOfficialSignature()) initBugly();
     }
 
